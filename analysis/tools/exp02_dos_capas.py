@@ -210,10 +210,6 @@ def main():
     figure(out)
 
 
-def replot():
-    figure(json.loads((GOLD / "exp02.json").read_text()))
-
-
 def figure(out):
     plt = style()
     fig, (A, B) = plt.subplots(1, 2, figsize=(6.5, 2.45), constrained_layout=True)

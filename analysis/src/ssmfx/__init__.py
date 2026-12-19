@@ -7,7 +7,6 @@ from .core import (
     MODE_NEAREST,
     MODE_SR,
     run_channel,
-    run_channel_exact,
 )
 
 __all__ = [
@@ -17,6 +16,5 @@ __all__ = [
     "MODE_SR",
     "MODE_NAMES",
     "run_channel",
-    "run_channel_exact",
 ]
 __version__ = "0.1.0"
