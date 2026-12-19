@@ -113,19 +113,6 @@ def run_channel(x, k, fx, fs, mode, seed, h0=0):
     return out
 
 
-@njit(cache=True)
-def run_channel_exact(xs_real, k, h0=0.0):
-    """Referencia en aritmética exacta (float64) con la MISMA secuencia k_t.
-    xs_real está en LSB del formato del estado (es decir, x * 2^g)."""
-    h = h0
-    out = np.empty(xs_real.shape[0], dtype=np.float64)
-    for t in range(xs_real.shape[0]):
-        c = 1.0 / (1 << k[t])
-        h = h - h * c + xs_real[t] * c
-        out[t] = h
-    return out
-
-
 # ----------------------------------------------------------------------------
 # Selección de k por tabla de consulta (LUT) y con histéresis (tiempo de permanencia)
 # ----------------------------------------------------------------------------

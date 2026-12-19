@@ -5,6 +5,16 @@ Versionado según [SemVer](https://semver.org/lang/es/).
 
 ## [No publicado]
 
+### Eliminado
+- `ssmfx.core.run_channel_exact`: no la usaba ningún script ni la cubría ninguna prueba. Los
+  experimentos calculan la referencia exacta dentro de su propio bucle.
+- `exp02_dos_capas.replot`: reemplazada por `tools/exportar_resultados.py`.
+- `jupyterlab` del grupo `dev` y la extensión de Jupyter recomendada: el repositorio no tiene
+  cuadernos. El entorno pasa de 109 a 21 paquetes resueltos.
+- `analysis/README.md`, que solo remitía al README raíz.
+- Reglas de `.gitignore` y `.gitattributes` para `data/bronze/`, `data/silver/` y `*.bin`,
+  carpetas y archivos que este proyecto no produce.
+
 ## [0.1.0] - 2026-12-19
 
 ### Agregado
