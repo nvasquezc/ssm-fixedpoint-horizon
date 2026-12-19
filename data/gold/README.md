@@ -38,4 +38,18 @@ Modos: `sr` (estocástico), `nearest` (al más cercano), `magtrunc` (truncamient
 | `runs.<D>.lemma2_violations` | pasos con `|B_t| > β_t` (debe ser 0) |
 | `runs.<D>.freq_*` | frecuencias de cola en cada λ |
 
+## exp03.json — Selección robusta
+
+| Campo | Contenido |
+|---|---|
+| `T`, `FX`, `FS`, `KMAX`, `bin_lsb_qfx` | configuración (`bin_lsb_qfx` = ancho de un intervalo de la tabla) |
+| `configs` | reglas: `name`, margen de Schmitt `w`, amplitud de tramado `A` |
+| `seeds` | juegos de semillas (señal, capa 1, capa 2, tramado); el primero es el de exp02 |
+| `runs.<regla>[i]` | resultado con la semilla `i`: las métricas de exp02 más las de abajo |
+| `…max_jump_term` | máximo del salto de un paso `|c′ − c̃|·|x̃ − h̃|` |
+| `…k_exact_at_max_B` | `k₂` exacta en el paso donde B alcanza su máximo |
+| `…mismatch_k_hist` | histograma de `k₂` exacta en los pasos con desajuste |
+| `…rms_functional`, `max_functional` | costo funcional frente a la regla base |
+| `…rms_total`, `max_total` | error total de la capa 2 (A + B) |
+
 Unidades: LSB del estado Q(F_s).

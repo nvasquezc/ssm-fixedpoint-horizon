@@ -1,8 +1,8 @@
 # Resultados de los experimentos
 
-<!-- Generado por analysis/tools/exportar_resultados.py el 2026-12-19 17:24 UTC. No editar a mano. -->
+<!-- Generado por analysis/tools/exportar_resultados.py el 2026-12-19 19:45 UTC. No editar a mano. -->
 
-Fuente: `data/gold/exp01.json` y `data/gold/exp02.json`. Unidades: LSB del estado Q(F_s). Los enunciados de los resultados teóricos están en [05-resultados-teoricos.md](05-resultados-teoricos.md).
+Fuente: `data/gold/exp01.json`, `exp02.json` y `exp03.json`. Unidades: LSB del estado Q(F_s). Los enunciados de los resultados teóricos están en [05-resultados-teoricos.md](05-resultados-teoricos.md).
 
 ## exp01 — Teorema 1 en una capa selectiva
 
@@ -51,3 +51,22 @@ Configuración: T = 10^8 pasos por valor de D; generadores independientes por ca
 **El máximo del término A queda entre 118.9 y 120.5 LSB para todo D; el máximo de B pasa de 323 a 9988 LSB al aumentar D de 1 a 256.** La histéresis temporal alarga las rachas de desajuste y empeora B.
 
 ![Dos capas](figuras/02-dos-capas-seleccion.png)
+
+## exp03 — Selección robusta: disparador de Schmitt y tramado común
+
+Configuración: T = 10^8 pasos por configuración y semilla · 5 semillas (la primera es la de exp02) · intervalo de la tabla = 128 LSB de Q(12). `w` = margen de Schmitt y `A` = amplitud del tramado, en LSB de Q(12). Celdas: mediana [mínimo, máximo] sobre las semillas.
+
+| Regla | Desajuste de k₂ | Racha máx. | B máx [LSB] | B RMS [LSB] | Salto máx. de un paso [LSB] | Costo funcional RMS [LSB] |
+|---|---:|---:|---:|---:|---:|---:|
+| base | 1.45e-03 [1.44e-03, 1.48e-03] | 224 [148, 246] | 541.8 [323.3, 583.4] | 11.32 [11.12, 11.71] | 378.2 [322.6, 584.2] | 0.0 [0.0, 0.0] |
+| schmitt-4 | 1.46e-03 [1.41e-03, 1.48e-03] | 533 [335, 825] | 938.1 [855.8, 2180.7] | 12.93 [12.67, 13.42] | 521.0 [443.2, 770.4] | 18.1 [18.1, 18.6] |
+| schmitt-16 | 1.46e-03 [1.44e-03, 1.51e-03] | 2026 [1732, 2134] | 2064.3 [1229.2, 3482.1] | 16.22 [15.94, 16.77] | 304.5 [250.6, 413.1] | 77.9 [75.9, 79.5] |
+| schmitt-64 | 1.45e-03 [1.32e-03, 1.48e-03] | 2752 [919, 4022] | 2820.5 [2278.0, 3737.8] | 16.57 [15.70, 17.91] | 439.4 [237.7, 511.2] | 324.6 [322.2, 326.0] |
+| tramado-16 | 1.46e-03 [1.44e-03, 1.47e-03] | 4 [4, 5] | 538.4 [380.5, 629.1] | 10.76 [10.66, 11.01] | 465.5 [394.6, 560.9] | 15.8 [15.5, 16.4] |
+| tramado-64 | 1.46e-03 [1.45e-03, 1.48e-03] | 3 [3, 4] | 592.8 [428.6, 614.5] | 10.31 [10.24, 10.54] | 432.8 [379.1, 603.5] | 58.1 [57.7, 59.7] |
+
+Control: la regla base con la primera semilla da B máx = 323.3 LSB y racha máxima = 244; coinciden bit a bit con exp02 con D = 1 (max_B_model, max_mismatch_run, max_A_rounding, mismatch_rate). Máximo de A en todas las corridas: 121.8 LSB (corolario: 212.8 LSB). Violaciones del Lema 2: 0 en 3 × 10^9 pasos.
+
+El salto de un paso es el máximo de |c′ − c̃|·|x̃ − h̃_(t−1)|, el término del Lema 2 que solo actúa en los pasos con desajuste. El costo funcional es la diferencia entre la capa 2 exacta con la regla probada y la capa 2 exacta con la regla base.
+
+![Selección robusta](figuras/03-seleccion-robusta.png)

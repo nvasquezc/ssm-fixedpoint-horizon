@@ -74,6 +74,10 @@ Enunciados en [resultados teóricos](05-resultados-teoricos.md).
    dominan el máximo del error.
 3. **La histéresis temporal empeora el problema** (resultado negativo): alarga las rachas
    de desajuste y multiplica por más de 30 el máximo del término de selección.
+4. **La histéresis de valor también empeora, y el tramado no resuelve el peor caso**
+   (exp03, 5 semillas). El tramado común acorta las rachas de desajuste de 224 a 3–4 pasos,
+   pero el máximo del término de selección no baja: lo fija un solo paso de desajuste, cuyo
+   tamaño depende de la separación entre niveles de la malla.
 
 Cifras en [resultados de los experimentos](07-resultados-experimentos.md).
 
@@ -98,7 +102,7 @@ Cifras en [resultados de los experimentos](07-resultados-experimentos.md).
 | Etapa | Contenido | Producto |
 |---|---|---|
 | v0.1 | Núcleo, Teorema 1, dos capas | Nota técnica 01 |
-| v0.2 | exp03: selección con disparador de Schmitt y con tramado; cota de tipo Freedman | Artículo 1 (borrador) |
+| v0.2 | exp03 (hecho): Schmitt y tramado; exp04: malla más fina; cota de tipo Freedman | Artículo 1 (borrador) |
 | v0.3 | Estado vectorial, `L` capas, puerto a STM32 con medición de ciclos | Artículo 1 (envío) |
 
 ## Documentos relacionados

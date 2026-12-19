@@ -89,7 +89,16 @@ largas, no la tasa de desajuste, producen los errores grandes.
 
 ## 6. Problema abierto
 
-Acotar `B` con probabilidad alta requiere una selección cuantizada **robusta**: que el
-ruido de la capa anterior no produzca rachas largas de desajuste. Candidatos para exp03:
-histéresis en el valor (disparador de Schmitt), selección con tramado y mallas más finas.
-La histéresis temporal (permanencia `D`) ya se descartó: empeora `B`.
+Acotar `B` con probabilidad alta requiere una selección cuantizada robusta al ruido de la
+capa anterior. exp03 descartó dos candidatos y precisó qué controla el peor caso:
+
+- **La histéresis empeora `B`**, tanto la temporal (permanencia `D`, exp02) como la de valor
+  (disparador de Schmitt, exp03), porque alarga las rachas de desajuste.
+- **El tramado común acorta las rachas, pero no baja el máximo de `B`.** Con rachas cortas, el
+  máximo de `B` queda entre 0.96 y 1.62 veces el mayor salto de un solo paso,
+  `|c′_t − c̃_t|·|x̃_t − h̃_{t−1}|`, que es el último término de la recursión del Lema 2.
+
+Consecuencia: la duración de las rachas explica el peor caso solo cuando son largas. Con
+rachas cortas, una cota de `B` tiene que controlar el **tamaño de cada salto**: reducir
+`|c′ − c̃|` con una malla más fina de la transición (por ejemplo `1 − 2^{−i} − 2^{−j}`) o
+evitar los desajustes cuando `|x̃ − h̃|` es grande. Es el siguiente experimento.

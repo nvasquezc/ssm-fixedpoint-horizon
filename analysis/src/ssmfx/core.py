@@ -136,6 +136,30 @@ def lut_index_real(xr, nbits):
 
 
 @njit(cache=True, inline="always")
+def sel_index(m, u, cur, w, fx, nbits):
+    """Índice de la LUT con tramado y con disparador de Schmitt, en unidades de Q(fx).
+
+    m   : |x| en LSB de Q(fx) (entero en la red cuantizada, real en la exacta).
+    u   : tramado en LSB de Q(fx), sumado a m antes de buscar el intervalo (0 = sin tramado).
+    cur : índice actual (estado del disparador); se ignora si w <= 0.
+    w   : margen del disparador de Schmitt en LSB de Q(fx) (0 = sin histéresis).
+
+    El intervalo i cubre [i*b, (i+1)*b) con b = 2^(fx - nbits). Con w > 0 el índice solo cambia
+    cuando v = m + u sale de [cur*b - w, (cur+1)*b + w). Con u = 0 y w = 0 coincide con
+    lut_index y lut_index_real.
+    """
+    b = 1 << (fx - nbits)
+    v = m + u
+    if w > 0 and cur * b - w <= v < (cur + 1) * b + w:
+        return cur
+    idx = int(np.floor(v / b))
+    top = 1 << nbits
+    if idx < 0:
+        return 0
+    return top if idx > top else idx
+
+
+@njit(cache=True, inline="always")
 def dwell_update(k_cur, cnt, cand, dwell):
     """Histéresis por tiempo de permanencia: k solo cambia si el candidato se mantiene distinto
     durante 'dwell' pasos consecutivos. dwell <= 1 equivale a no tener histéresis."""

@@ -5,6 +5,31 @@ Versionado según [SemVer](https://semver.org/lang/es/).
 
 ## [No publicado]
 
+### Agregado
+- `ssmfx.core.sel_index`: índice de la tabla de selección con disparador de Schmitt (margen
+  `w`) y con tramado (`u`). Con `w = 0` y `u = 0` coincide con `lut_index` y
+  `lut_index_real` (11 pruebas nuevas en `tests/test_seleccion.py`).
+- `exp03_seleccion_robusta.py`: compara la selección base, el disparador de Schmitt
+  (`w` = 4, 16, 64) y el tramado común (`A` = 16, 64) en la red de dos capas, con 5 semillas
+  de 10^8 pasos por configuración. Mide además el salto de un paso del Lema 2 y el costo
+  funcional de cada regla. Figura `03-seleccion-robusta.png` y sección en el informe.
+
+### Hallazgos
+- El control reproduce bit a bit exp02 con D = 1.
+- El disparador de Schmitt empeora todo: la racha máxima pasa de 224 a 533–2752 pasos y el
+  máximo de B de 542 a 938–2820 LSB (medianas), con un costo funcional de 18 a 325 LSB RMS.
+  Se confirma la predicción.
+- El tramado común acorta las rachas (racha máxima de 224 a 3–4 pasos) y baja el RMS de B
+  un 5–9 %, pero **no baja el máximo de B** (mediana 542 en la base frente a 538 y 593 LSB, con
+  rangos que se superponen). Se refuta la predicción de que lo mejoraría. Su costo funcional
+  (16 y 58 LSB RMS) es mayor que lo que ahorra en el RMS de B.
+- Con rachas cortas, el máximo de B queda entre 0.96 y 1.62 veces el mayor salto de un paso
+  `|c′ − c̃|·|x̃ − h̃|`: el peor caso lo fija un solo desajuste, no la duración de las rachas.
+  Para bajarlo hay que reducir `|c′ − c̃|` (malla más fina) o evitar desajustes cuando
+  `|x̃ − h̃|` es grande.
+- La semilla de exp02 resultó ser la mejor de cinco para la selección base: el máximo de B
+  con D = 1 es 323 LSB con esa semilla, pero la mediana sobre 5 semillas es 542 LSB.
+
 ### Eliminado
 - `ssmfx.core.run_channel_exact`: no la usaba ningún script ni la cubría ninguna prueba. Los
   experimentos calculan la referencia exacta dentro de su propio bucle.
