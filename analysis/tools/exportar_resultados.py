@@ -138,7 +138,7 @@ def main() -> None:
         *seccion_exp01(d1),
         *seccion_exp02(d2),
     ]
-    INFORME.write_text("\n".join(lineas), encoding="utf-8")
+    INFORME.write_text("\n".join(lineas), encoding="utf-8", newline="\n")
     print(f"escrito {INFORME.relative_to(REPO)}")
     if not args.sin_figuras:
         import exp01_teorema1
