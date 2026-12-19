@@ -1,0 +1,49 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "an: tests",
+      "type": "shell",
+      "command": "cd analysis && uv run pytest -q -rs",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "an: lint",
+      "type": "shell",
+      "command": "cd analysis && uv run ruff check .",
+      "problemMatcher": []
+    },
+    {
+      "label": "an: exp01 teorema 1 (10^8 pasos)",
+      "type": "shell",
+      "command": "cd analysis && uv run python tools/exp01_teorema1.py",
+      "problemMatcher": []
+    },
+    {
+      "label": "an: exp02 dos capas (5 x 10^8 pasos)",
+      "type": "shell",
+      "command": "cd analysis && uv run python tools/exp02_dos_capas.py",
+      "problemMatcher": []
+    },
+    {
+      "label": "an: exportar resultados y figuras",
+      "type": "shell",
+      "command": "cd analysis && uv run python tools/exportar_resultados.py",
+      "problemMatcher": []
+    },
+    {
+      "label": "fw: compilar y verificar (requiere make, gcc y arm-none-eabi-gcc)",
+      "type": "shell",
+      "command": "make -C firmware all",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "doc: compilar nota técnica 01",
+      "type": "shell",
+      "command": "cd paper/nota-tecnica-01 && latexmk -pdf -interaction=nonstopmode nota01.tex",
+      "problemMatcher": []
+    }
+  ]
+}

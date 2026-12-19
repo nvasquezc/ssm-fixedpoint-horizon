@@ -1,0 +1,32 @@
+name: Firmware CI
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'firmware/**'
+      - '.github/workflows/firmware.yml'
+  pull_request:
+    paths:
+      - 'firmware/**'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Arm GNU Toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi
+
+      - name: Compilar para PC (gcc -Werror)
+        run: make -C firmware host
+
+      - name: Compilar para Cortex-M4F
+        run: make -C firmware cortex-m4
+
+      - name: Verificar desensamblado (sin multiplicación ni división)
+        run: make -C firmware verificar

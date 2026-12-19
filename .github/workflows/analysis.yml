@@ -1,0 +1,44 @@
+name: Analysis CI
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'analysis/**'
+      - 'firmware/lib/**'
+      - 'firmware/test/**'
+      - '.github/workflows/analysis.yml'
+  pull_request:
+    paths:
+      - 'analysis/**'
+      - 'firmware/lib/**'
+      - 'firmware/test/**'
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: analysis
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+
+      - name: Instalar dependencias
+        run: uv sync
+
+      - name: Lint
+        run: uv run ruff check .
+
+      # gcc viene en ubuntu-latest: aquí corren también las 16 pruebas C/Numba.
+      - name: Tests
+        run: uv run pytest -q -rs
+
+      - name: Informe reproducible desde data/gold
+        run: |
+          uv run python tools/exportar_resultados.py --sin-figuras
+          git diff --exit-code -I 'Generado por' ../docs/07-resultados-experimentos.md

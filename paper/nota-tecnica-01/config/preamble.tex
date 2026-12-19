@@ -1,0 +1,155 @@
+% =====================================================================
+%  preamble.tex — Plantilla de propuesta doctoral (estilo revista IEEE)
+%  Néstor O. Vásquez Castro, dic. 2026
+% =====================================================================
+
+% ---------------------------------------------------------------------
+%  Interruptores
+% ---------------------------------------------------------------------
+\newif\ifjurado        \juradofalse      % notas de la auditoría (cambiar a \juradofalse para la versión final)
+\newif\iflineas        \lineasfalse     % numeración de líneas para revisores (\lineastrue)
+
+% ---------------------------------------------------------------------
+%  Idioma, codificación y tipografía (Times, igual que IEEE y que las figuras)
+% ---------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english, spanish, es-tabla, es-noshorthands, es-nodecimaldot]{babel}
+\usepackage{amsmath, amsthm}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage[final]{microtype}
+\usepackage{csquotes}
+
+% ---------------------------------------------------------------------
+%  Página
+% ---------------------------------------------------------------------
+\usepackage[letterpaper, margin=2.5cm, headheight=14pt]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\emergencystretch}{2em}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.12}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\iflineas
+  \usepackage[switch]{lineno}
+  \linenumbers
+  \renewcommand\linenumberfont{\normalfont\tiny\color{gray}}
+\fi
+
+% ---------------------------------------------------------------------
+%  Tablas, listas, figuras, unidades
+% ---------------------------------------------------------------------
+\usepackage{graphicx}
+\graphicspath{{figs/}}
+\usepackage{booktabs, array, tabularx}
+\usepackage{enumitem}
+\setlist{itemsep=2pt, topsep=4pt}
+\usepackage[font=small, labelfont=bf, labelsep=period, justification=justified,
+            singlelinecheck=false, skip=6pt]{caption}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={.}, group-separator={\,}, group-minimum-digits=4,
+         range-phrase={--}, range-units=single, per-mode=symbol, exponent-product=\times}
+
+% ---------------------------------------------------------------------
+%  Colores y estilo de títulos
+% ---------------------------------------------------------------------
+\usepackage[dvipsnames]{xcolor}
+\definecolor{primaryblue}{RGB}{15, 52, 96}
+\definecolor{accentgray}{RGB}{90, 98, 106}
+\definecolor{boxbg}{RGB}{244, 247, 250}
+\definecolor{juryred}{RGB}{176, 32, 32}
+\definecolor{juryback}{RGB}{253, 243, 243}
+
+\usepackage{etoolbox}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\color{primaryblue}}{\thesection.}{0.5em}{}[\vspace{-2pt}\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries\color{primaryblue!85!black}}{\thesubsection}{0.5em}{}
+\titleformat{\paragraph}[runin]{\normalsize\bfseries}{}{}{}[.]
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+\pretocmd{\section}{\Needspace{6\baselineskip}}{}{}
+\pretocmd{\subsection}{\Needspace{4\baselineskip}}{}{}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\titlespacing*{\paragraph}{0pt}{6pt}{0.6em}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{accentgray}Nota técnica 01 — Recurrencias selectivas en punto fijo}
+\fancyhead[R]{\small\color{accentgray}N.~O.~Vásquez Castro}
+\fancyfoot[C]{\small\color{accentgray}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------------------------------------------------------------------
+%  Cajas: pregunta de investigación y notas del jurado
+% ---------------------------------------------------------------------
+\usepackage[most]{tcolorbox}
+\usepackage{pgfgantt}
+\usepackage{needspace}
+\usepackage{float}
+\newtcolorbox{cajapregunta}[1][]{enhanced, colback=boxbg, colframe=primaryblue,
+  boxrule=0.6pt, arc=2pt, left=6pt, right=6pt, top=4pt, bottom=4pt,
+  fonttitle=\bfseries\small, coltitle=white, #1}
+\newtcolorbox{notajurado}{enhanced, breakable, colback=juryback, colframe=juryred,
+  boxrule=0pt, leftrule=2.2pt, arc=0pt, left=6pt, right=6pt, top=3pt, bottom=3pt,
+  fontupper=\small\color{juryred!85!black}}
+\newcommand{\jurado}[1]{\ifjurado\begin{notajurado}\textbf{Jurado.} #1\end{notajurado}\fi}
+
+% ---------------------------------------------------------------------
+%  Teoremas (en español)
+% ---------------------------------------------------------------------
+\theoremstyle{plain}
+\newtheorem{proposicion}{Proposición}
+\newtheorem{lema}{Lema}
+\newtheorem{teorema}{Teorema}
+\newtheorem{corolario}{Corolario}
+\theoremstyle{definition}
+\newtheorem{definicion}{Definición}
+\theoremstyle{remark}
+\newtheorem{observacion}{Observación}
+\renewcommand{\qedsymbol}{$\blacksquare$}
+
+% ---------------------------------------------------------------------
+%  Bibliografía: biblatex + biber, estilo IEEE
+% ---------------------------------------------------------------------
+\usepackage[backend=biber, style=ieee, sorting=none, maxnames=6, minnames=3,
+            doi=false, isbn=false, url=true]{biblatex}
+\addbibresource{refs.bib}
+\renewcommand*{\bibfont}{\small}
+\DefineBibliographyStrings{spanish}{url={URL}, urlseen={consultado}, jourser={ser\adddot}}
+
+% ---------------------------------------------------------------------
+%  Enlaces y referencias cruzadas (cleveref al final)
+% ---------------------------------------------------------------------
+\usepackage[colorlinks=true, linkcolor=primaryblue, citecolor=primaryblue,
+            urlcolor=primaryblue, pdfusetitle]{hyperref}
+\hypersetup{pdfauthor={Néstor Oswaldo Vásquez Castro},
+            pdfkeywords={modelos de espacio de estados, punto fijo, ciclos límite, sistemas embebidos}}
+\usepackage[spanish, nameinlink, noabbrev]{cleveref}
+\crefname{section}{sección}{secciones}
+\Crefname{section}{Sección}{Secciones}
+\crefname{subsection}{sección}{secciones}
+\Crefname{subsection}{Sección}{Secciones}
+\crefname{table}{tabla}{tablas}
+\Crefname{table}{Tabla}{Tablas}
+\crefname{proposicion}{proposición}{proposiciones}
+\Crefname{proposicion}{Proposición}{Proposiciones}
+\crefname{observacion}{observación}{observaciones}
+\Crefname{observacion}{Observación}{Observaciones}
+\crefname{lema}{lema}{lemas}
+\crefname{teorema}{teorema}{teoremas}
+\Crefname{teorema}{Teorema}{Teoremas}
+\crefname{corolario}{corolario}{corolarios}
+\Crefname{corolario}{Corolario}{Corolarios}
+\Crefname{lema}{Lema}{Lemas}
+
+% ---------------------------------------------------------------------
+%  Macros de notación
+% ---------------------------------------------------------------------
+\newcommand{\Q}{^{\mathrm{Q}}}            % superíndice "cuantizado"
+\newcommand{\amax}{\bar a_{\max}}
+\newcommand{\norm}[1]{\lVert #1 \rVert_\infty}
+\newcommand{\eg}{p.~ej.}

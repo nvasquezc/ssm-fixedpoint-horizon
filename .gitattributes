@@ -1,0 +1,7 @@
+# Fin de línea LF en el repositorio, también al clonar en Windows (coherente con .editorconfig).
+* text=auto eol=lf
+
+# Binarios
+*.png binary
+*.pdf binary
+*.bin binary

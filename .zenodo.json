@@ -1,0 +1,28 @@
+{
+  "upload_type": "software",
+  "title": "ssm-fixedpoint-horizon: recurrencias SSM selectivas en punto fijo con garantías de horizonte ilimitado",
+  "description": "<p>Núcleo bit-exacto (Python, Numba y C99) de la recurrencia de modelos de espacio de estados selectivos tipo Mamba en aritmética de punto fijo, con redondeo al más cercano, truncamiento en magnitud y redondeo estocástico, y selección por tabla sin multiplicaciones.</p><p>El aporte central es teórico y verificable: una cota de concentración del error de estado con redondeo estocástico que no crece con el horizonte (Azuma-Hoeffding), comprobada a 10<sup>8</sup> pasos, y la identificación del acoplamiento entre el ruido de redondeo y la selección como el problema abierto en redes de varias capas.</p>",
+  "language": "spa",
+  "license": "Apache-2.0",
+  "access_right": "open",
+  "creators": [
+    {
+      "name": "Vásquez Castro, Néstor Oswaldo",
+      "orcid": "0009-0003-6483-790X",
+      "affiliation": "Jitter Ingeniería SAS / Universidad Central, Bogotá, Colombia"
+    }
+  ],
+  "keywords": [
+    "modelos de espacio de estados",
+    "Mamba",
+    "punto fijo",
+    "cuantización",
+    "redondeo estocástico",
+    "estabilidad numérica",
+    "sistemas embebidos",
+    "Cortex-M",
+    "Bogotá",
+    "Colombia"
+  ],
+  "notes": "Código del Año 1 de una propuesta doctoral en inteligencia artificial para sistemas embebidos."
+}

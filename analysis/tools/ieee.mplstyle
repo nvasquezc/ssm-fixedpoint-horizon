@@ -1,0 +1,48 @@
+# Estilo de figura tipo revista IEEE / Q1
+# Texto 8 pt en serif tipo Times (STIX, incluido en matplotlib), igual al cuerpo del documento (newtx).
+
+font.family        : serif
+font.serif         : STIXGeneral, Times New Roman, DejaVu Serif
+mathtext.fontset   : stix
+font.size          : 8
+axes.labelsize     : 8
+axes.titlesize     : 8
+legend.fontsize    : 6.8
+xtick.labelsize    : 7
+ytick.labelsize    : 7
+
+axes.linewidth     : 0.6
+axes.grid          : False
+axes.spines.top    : True
+axes.spines.right  : True
+# Paleta Okabe-Ito (apta para daltonismo)
+axes.prop_cycle    : cycler('color', ['000000', 'D55E00', 'E69F00', '0072B2', '009E73', 'CC79A7', '56B4E9', 'F0E442'])
+
+lines.linewidth    : 1.0
+lines.markersize   : 3.5
+patch.linewidth    : 0.5
+
+xtick.direction    : in
+ytick.direction    : in
+xtick.top          : True
+ytick.right        : True
+xtick.major.size   : 3.0
+ytick.major.size   : 3.0
+xtick.minor.size   : 1.6
+ytick.minor.size   : 1.6
+xtick.major.width  : 0.6
+ytick.major.width  : 0.6
+xtick.minor.width  : 0.4
+ytick.minor.width  : 0.4
+xtick.minor.visible: True
+ytick.minor.visible: True
+
+legend.frameon     : False
+legend.handlelength: 2.0
+legend.borderaxespad: 0.3
+
+figure.dpi         : 150
+savefig.dpi        : 600
+# Fuentes TrueType (Type 42) embebidas: requisito de IEEE PDF eXpress (no Type 3)
+pdf.fonttype       : 42
+ps.fonttype        : 42

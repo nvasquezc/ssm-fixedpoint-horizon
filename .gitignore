@@ -1,0 +1,69 @@
+# ============================================
+# SECRETOS - NUNCA versionar
+# ============================================
+.env
+*.pem
+*.key
+**/secrets.h
+
+# ============================================
+# DATOS intermedios (se regeneran con los scripts)
+# ============================================
+data/bronze/**
+data/silver/**
+!data/**/.gitkeep
+!data/**/README.md
+*.bin
+
+# ============================================
+# C / FIRMWARE
+# ============================================
+firmware/build/
+*.o
+*.elf
+*.map
+*.exe
+
+# ============================================
+# VS CODE - local de cada maquina
+# ============================================
+.vscode/c_cpp_properties.json
+.vscode/launch.json
+.vscode/ipch/
+
+# ============================================
+# PYTHON / UV / NUMBA
+# ============================================
+.venv/
+__pycache__/
+*.py[cod]
+*.nbi
+*.nbc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+dist/
+*.egg-info/
+
+# ============================================
+# LATEX (el PDF se adjunta en cada release)
+# ============================================
+paper/**/*.aux
+paper/**/*.bbl
+paper/**/*.bcf
+paper/**/*.blg
+paper/**/*.fdb_latexmk
+paper/**/*.fls
+paper/**/*.log
+paper/**/*.out
+paper/**/*.run.xml
+paper/**/*.synctex.gz
+paper/**/*.toc
+paper/**/nota*.pdf
+
+# ============================================
+# SISTEMA OPERATIVO
+# ============================================
+.DS_Store
+Thumbs.db
+desktop.ini

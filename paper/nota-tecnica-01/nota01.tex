@@ -1,0 +1,153 @@
+% =====================================================================
+%  Nota técnica 01 — borrador del Artículo 1
+%  Compilar:  latexmk -pdf nota01.tex
+% =====================================================================
+\documentclass[11pt]{article}
+\input{config/preamble}
+\graphicspath{{figs/}}
+
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\small\scshape\color{accentgray} Nota técnica 01 \enspace$\cdot$\enspace Borrador del Artículo 1}\\[0.35cm]
+  {\Large\bfseries\color{primaryblue}\setstretch{1.1}
+   Cotas de horizonte ilimitado para capas selectivas en punto fijo con redondeo estocástico, y descomposición del error en redes de varias capas\par}
+  \vspace{0.3cm}
+  {\normalsize Néstor Oswaldo Vásquez Castro}\\[2pt]
+  {\small\color{accentgray} Diciembre de 2026 \enspace$\cdot$\enspace Código: repositorio \texttt{ssm-fixedpoint-horizon}}
+\end{center}
+\vspace{2pt}
+\noindent\rule{\textwidth}{0.4pt}
+{\small\noindent\textbf{\color{primaryblue}Resumen.}\enspace
+Se demuestra que una capa de un modelo de espacio de estados selectivo, ejecutada en punto fijo con transición $a_t = 1-2^{-k_t}$ y redondeo estocástico, mantiene el error frente a la aritmética exacta acotado en probabilidad con escala $2^{-F_s}\sqrt{2^{k_{\max}}}$, para cada instante y para cualquier secuencia $\{k_t\}$ que dependa solo de la entrada (\cref{thm:capa}). El máximo sobre $T$ pasos crece solo como $\sqrt{\ln T}$ (\cref{cor:max}). En una red de dos capas, el ruido de la primera cambia la selección de la segunda. Se muestra que, con generadores independientes por capa, el error se descompone en un término de redondeo, que obedece el \cref{thm:capa}, y un término de perturbación de la selección, acotado por una medida descontada de los desajustes (\cref{prop:desc,lem:sel}). Una simulación bit-exacta de $10^{8}$ pasos confirma ambos resultados y revela que la histéresis por tiempo de permanencia, la solución clásica contra la conmutación rápida, \emph{aumenta} el error de selección: con permanencia de 256 pasos, el máximo pasa de 323 a \num{9988}~LSB.\par}
+\vspace{2pt}
+\noindent\rule{\textwidth}{0.4pt}
+
+% =====================================================================
+\section{Modelo}
+
+Cada canal de un SSM selectivo diagonal \cite{gu2024mamba,dao2024ssd} con transición en la malla $a_t=1-2^{-k_t}$, $1\le k_t\le k_{\max}$, y ganancia de entrada $1-a_t$ evoluciona en aritmética exacta como
+\begin{equation}
+  \tilde h_t = \tilde h_{t-1} - c_t\,\tilde h_{t-1} + c_t\,x_t, \qquad c_t = 2^{-k_t},
+  \label{eq:exacto}
+\end{equation}
+con el estado medido en LSB del formato Q($F_s$) y la entrada $x_t$ entera (alineada a ese formato). La implementación en punto fijo reemplaza cada producto por un desplazamiento redondeado:
+\begin{equation}
+  h_t = h_{t-1} - R\big(c_t h_{t-1}\big) + R\big(c_t x_t\big),
+  \label{eq:fijo}
+\end{equation}
+donde $R$ es el redondeo estocástico: $R(v) = \lfloor v\rfloor + \mathbb{1}\{U < v-\lfloor v\rfloor\}$, con $U$ uniforme en $[0,1)$ e independiente del pasado. Se supone que no hay saturación. En hardware, $U$ son los $k_t$ bits más significativos de un generador xorshift32 \cite{marsaglia2003xorshift}. Con $\rho^{(1)}_t = R(c_th_{t-1})-c_th_{t-1}$ y $\rho^{(2)}_t = R(c_tx_t)-c_tx_t$, el error $e_t = h_t-\tilde h_t$ cumple exactamente
+\begin{equation}
+  e_t = (1-c_t)\,e_{t-1} - \rho^{(1)}_t + \rho^{(2)}_t
+  \quad\Longrightarrow\quad
+  e_t = \sum_{j=1}^{t} w_{t,j}\big(\rho^{(2)}_j-\rho^{(1)}_j\big),\qquad w_{t,j} = \prod_{m=j+1}^{t}(1-c_m).
+  \label{eq:suma}
+\end{equation}
+
+% =====================================================================
+\section{Una capa: cota de horizonte ilimitado}
+
+\begin{teorema}[Capa selectiva con redondeo estocástico]\label{thm:capa}
+Sea $\{k_t\}$ una secuencia determinada por la entrada, con $1\le k_t\le k_{\max}$, y $e_0=0$. Para todo $t\ge1$ y todo $\varepsilon>0$,
+\begin{equation}
+  \Pr\big(|e_t|\ge\varepsilon\big) \;\le\; 2\exp\!\Big(-\frac{\varepsilon^2}{\sum_j w_{t,j}^2}\Big)
+  \;\le\; 2\exp\!\big(-\varepsilon^2(1-\bar a^2)\big),\qquad \bar a = 1-2^{-k_{\max}}.
+  \label{eq:thm}
+\end{equation}
+Equivalentemente, con $\varepsilon=\lambda\sqrt{2^{k_{\max}}}$~LSB, $\Pr(|e_t|\ge\lambda\sqrt{2^{k_{\max}}}) \le 2\exp\!\big(-2\lambda^2(1-2^{-k_{\max}-1})\big)$.
+\end{teorema}
+\begin{proof}
+Ordénense los $2t$ redondeos en el orden en que se ejecutan ($\rho^{(1)}_1,\rho^{(2)}_1,\rho^{(1)}_2,\dots$) y sea $\mathcal{G}_i$ la $\sigma$-álgebra generada por los primeros $i$ números aleatorios. Como $\{k_t\}$ y $\{x_t\}$ están fijos, los pesos $w_{t,j}$ son deterministas. Cada redondeo estocástico de una cantidad $v$ con parte fraccionaria $f$ (conocida dado el pasado) produce un error en $\{-f,\,1-f\}$ con media condicional cero \cite{connolly2021sr}: los incrementos $D_i=\pm w_{t,j}\rho^{(\cdot)}_j$ forman una martingala con rango condicional de longitud $\le w_{t,j}$. Por la desigualdad de Azuma--Hoeffding \cite{hoeffding1963,azuma1967}, $\Pr(|\sum_i D_i|\ge\varepsilon)\le 2\exp(-2\varepsilon^2/\sum_i L_i^2)$ con $\sum_i L_i^2 = 2\sum_j w_{t,j}^2$, lo que da la primera desigualdad. La segunda sigue de $w_{t,j}\le\bar a^{\,t-j}$ y $\sum_{j}\bar a^{2(t-j)}\le 1/(1-\bar a^2)$. Finalmente, $1-\bar a^2 = 2^{1-k_{\max}}(1-2^{-k_{\max}-1})$.
+\end{proof}
+
+La cota no depende de $t$ ni de cómo varía $k_t$, solo de su máximo. Es una cota de peor caso: usa el rango de cada redondeo, no su varianza. Una desigualdad de tipo Freedman \cite{freedman1975}, que use la varianza condicional $f(1-f)$, debería acercarla a la escala típica $\sqrt{2^{k_{\max}}/6}$.
+
+\begin{corolario}[Máximo sobre el horizonte]\label{cor:max}
+Con probabilidad al menos $1-\delta$,
+\begin{equation}
+  \max_{1\le t\le T}|e_t| \;\le\; \sqrt{\frac{2^{k_{\max}}\,\ln(2T/\delta)}{2\,(1-2^{-k_{\max}-1})}}\ \ \text{LSB}.
+\end{equation}
+\end{corolario}
+\begin{proof}
+Cota de la unión sobre $t=1,\dots,T$ en el \cref{thm:capa}.
+\end{proof}
+
+\paragraph{Verificación}
+Se simuló una capa con $F_x=12$, $F_s=16$ y $k_t\in[4,12]$, elegido por una tabla de consulta de 33 entradas indexada por $|x_t|$, que imita la selección $\Delta_t=\mathrm{softplus}(\cdot)$ de Mamba. La entrada es una señal tipo vibración con cambios de régimen cada \num{20000} muestras, el 10\,\% de ellos silencios, durante $T=10^{8}$ pasos. La implementación es bit-exacta en Python, Numba y C. Los resultados (\cref{fig:exp01}):
+\begin{itemize}[leftmargin=*]
+  \item Redondeo estocástico: sesgo de \num{-0.06}~LSB, RMS de \num{12.4}~LSB y máximo de \num{107}~LSB, frente a \num{213}~LSB del \cref{cor:max} con $\delta=0.05$. La frecuencia de excedencia queda bajo la cota del \cref{thm:capa} en todos los niveles ($6.6\times10^{-4}$ frente a $0.27$ en $\lambda=1$), y no hay excedencias para $\lambda\ge1.75$.
+  \item Redondeo al más cercano: sesgo de $+50$~LSB, RMS de 396~LSB y máximo de \num{2048}~LSB. Este máximo coincide con la zona muerta $2^{k_{\max}-1}$, que aparece en el primer silencio, cerca del paso $1.5\times10^{5}$.
+  \item Truncamiento en magnitud: sin zona muerta, pero con sesgo de $-17$~LSB, RMS de 600~LSB y máximo de \num{2413}~LSB.
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{01-teorema1-colas.pdf}
+  \caption{Verificación del \cref{thm:capa} en $10^{8}$ pasos ($k_t\in[4,12]$, Q16).
+  (a)~Frecuencia empírica de $|e_t|\ge\lambda\sqrt{2^{k_{\max}}}$ frente a la cota. (b)~Máximo acumulado del error frente al horizonte, con la cota del \cref{cor:max} ($\delta=0.05$). Los modos deterministas saltan cuando aparece el primer silencio (zona muerta o sesgo); el estocástico crece lentamente, como $\sqrt{\ln T}$.}
+  \label{fig:exp01}
+\end{figure}
+
+% =====================================================================
+\section{Dos capas: el ruido entra a la selección}
+
+En una red de dos capas, la entrada de la segunda es el estado (recuantizado) de la primera, y su selección $k^{(2)}_t = \mathrm{LUT}(|x^{(2)}_t|)$ depende entonces del ruido de redondeo de la primera. Los pesos $w_{t,j}$ de la segunda capa dejan de ser deterministas, y el argumento del \cref{thm:capa} no aplica directamente. Sea $\tilde h^{(2)}$ la segunda capa de la red exacta (entrada exacta $\tilde x^{(2)}$ y selección $\tilde k^{(2)}$), y $m^{(2)}$ la segunda capa evaluada \emph{en aritmética exacta}, pero con la entrada $x^{(2)}$ y la selección $k^{(2)}$ de la red cuantizada.
+
+\begin{proposicion}[Descomposición]\label{prop:desc}
+Si cada capa usa un generador independiente, entonces
+\begin{equation}
+  h^{(2)}_t-\tilde h^{(2)}_t = \underbrace{\big(h^{(2)}_t-m^{(2)}_t\big)}_{A_t:\ \text{redondeo}} + \underbrace{\big(m^{(2)}_t-\tilde h^{(2)}_t\big)}_{B_t:\ \text{selección}},
+\end{equation}
+y, condicionado a la trayectoria completa de la primera capa, $A_t$ satisface el \cref{thm:capa}.
+\end{proposicion}
+\begin{proof}
+Condicionado a la primera capa, $x^{(2)}$ y $k^{(2)}$ son deterministas, y los redondeos de la segunda capa usan números aleatorios independientes de los de la primera. $A_t$ es entonces el error de una capa con entrada y selección fijas, que es exactamente la situación del \cref{thm:capa}.
+\end{proof}
+
+\begin{lema}[Perturbación de la selección]\label{lem:sel}
+Con $c'_t=2^{-k^{(2)}_t}$, $\tilde c_t = 2^{-\tilde k^{(2)}_t}$ y $\delta x_t = x^{(2)}_t-\tilde x^{(2)}_t$,
+\begin{equation}
+  |B_t| \le \beta_t,\qquad \beta_t = (1-c'_t)\,\beta_{t-1} + c'_t|\delta x_t| + |c'_t-\tilde c_t|\,\big|\tilde x^{(2)}_t-\tilde h^{(2)}_{t-1}\big|,\quad \beta_0=0,
+\end{equation}
+y, por tanto, $\displaystyle |B_t| \le \max_{j\le t}|\delta x_j| + \max_{j\le t}\big|\tilde x^{(2)}_j-\tilde h^{(2)}_{j-1}\big|\cdot\mu_t$, con $\mu_t = \sum_{j\le t:\,k^{(2)}_j\neq\tilde k^{(2)}_j} \Big(\prod_{m=j+1}^{t}(1-c'_m)\Big)|c'_j-\tilde c_j|$.
+\end{lema}
+\begin{proof}
+Restando las recursiones de $m^{(2)}$ y $\tilde h^{(2)}$ se obtiene $B_t=(1-c'_t)B_{t-1}+c'_t\,\delta x_t+(c'_t-\tilde c_t)(\tilde x^{(2)}_t-\tilde h^{(2)}_{t-1})$. La desigualdad triangular da la recursión de $\beta_t$. Al desenrollarla, el primer término es una combinación convexa de $|\delta x_j|$ (los pesos $c'_j\prod_{m>j}(1-c'_m)$ suman a lo sumo 1), y el segundo solo recibe aportes en los pasos con desajuste.
+\end{proof}
+
+La cantidad $\mu_t$ es una \emph{medida descontada de los desajustes}. Una racha de $L$ pasos con desajuste entre niveles adyacentes $k$ y $k+1$ aporta hasta $L\,2^{-k-1}$, de modo que las rachas largas, y no la tasa de desajuste, son las que producen errores grandes.
+
+\paragraph{Verificación}
+Se simularon dos capas durante $10^{8}$ pasos con permanencia mínima $D\in\{1,4,16,64,256\}$ en la selección, aplicada tanto en la red cuantizada como en la exacta (\cref{fig:exp02}). La recursión del \cref{lem:sel} no se violó en ninguna de las $5\times10^{8}$ comprobaciones.
+\begin{itemize}[leftmargin=*]
+  \item La tasa de desajuste $k^{(2)}\neq\tilde k^{(2)}$ es del 0.15\,\% para todo $D$.
+  \item El término $A$ se mantiene en unos 120~LSB de máximo y 14~LSB de RMS para todo $D$, dentro del \cref{thm:capa}.
+  \item El término $B$ concentra la cola pesada: su máximo pasa de 323~LSB ($D=1$) a \num{9988}~LSB ($D=256$), porque la racha media de desajuste crece de 1.8 a 10.8 pasos y la máxima de 244 a \num{3268}.
+\end{itemize}
+La histéresis por permanencia reduce la conmutación de $k$, pero desincroniza los contadores de la red cuantizada y de la exacta, y convierte desajustes breves en desajustes largos.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{02-dos-capas-seleccion.pdf}
+  \caption{Red de dos capas, $10^{8}$ pasos. (a)~Duración de las rachas de desajuste y tiempo entre cambios de $k^{(2)}$ frente a la permanencia mínima $D$. (b)~Máximo y RMS de los términos de redondeo ($A$) y de selección ($B$) de la \cref{prop:desc}, con la cota del \cref{cor:max}. $A$ no depende de $D$; $B$ crece con la duración de las rachas.}
+  \label{fig:exp02}
+\end{figure}
+
+% =====================================================================
+\section{Implicaciones para la propuesta}
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{El redondeo queda resuelto capa por capa.} Con generadores independientes, el error de redondeo de cada capa obedece el \cref{thm:capa} sin importar cómo cambie $k_t$. La hipótesis H1 debería reformularse en términos de la descomposición: cota probabilística para $A$ (demostrada) y cota determinista para $B$ en función de $\mu_t$ (\cref{lem:sel}).
+  \item \textbf{El problema abierto es la robustez de la selección cuantizada.} Toda selección discontinua es sensible al ruido cerca de sus fronteras. Hay que diseñar selecciones que mantengan $\mu_t$ pequeña: histéresis en el valor (disparador de Schmitt) en lugar de en el tiempo, selección con tramado (\emph{dither}) para que las rachas sean geométricas y cortas, o mallas más finas ($1-2^{-i}-2^{-j}$) que reduzcan $|c'-\tilde c|$.
+  \item \textbf{La histéresis temporal debe evitarse} o analizarse con cuidado: la teoría de sistemas conmutados \cite{liberzon2003} garantiza estabilidad con tiempos de permanencia, pero aquí el problema no es la estabilidad sino la sincronía entre dos copias del sistema.
+  \item \textbf{Entrenar con el simulador bit-exacto} hace que el modelo entrenado sea la propia red cuantizada, de modo que $B$ deja de ser un error y pasa a ser parte del modelo; el \cref{thm:capa} sigue garantizando el término de redondeo.
+\end{enumerate}
+
+\paragraph{Siguientes pasos}
+(i)~Cota de tipo Freedman con varianza condicional; (ii)~experimento exp03 con selección por disparador de Schmitt y con tramado; (iii)~extensión a estado vectorial y a $L$ capas; (iv)~comparación con la evidencia empírica sobre estado cuantizado en modelos de lenguaje \cite{jiang2026scale}.
+
+\paragraph{Reproducibilidad}
+\texttt{pytest} verifica la equivalencia bit a bit Python/Numba/C, las zonas muertas exactas y el Lema 1 de la propuesta. Los scripts \texttt{exp01\_teorema1.py} y \texttt{exp02\_dos\_capas.py} de \texttt{analysis/tools/} escriben los resultados en \texttt{data/gold/} y regeneran las figuras de esta nota.
+
+\printbibliography[heading=bibintoc, title={Referencias}]
+\end{document}
