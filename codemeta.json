@@ -4,7 +4,7 @@
   "name": "ssm-fixedpoint-horizon",
   "description": "Núcleo bit-exacto (Python, Numba y C99) de recurrencias SSM selectivas en punto fijo, con cotas de error de estado que no crecen con el horizonte y su verificación experimental.",
   "version": "0.1.0",
-  "dateModified": "2026-12-19",
+  "dateModified": "2026-12-21",
   "license": "https://spdx.org/licenses/Apache-2.0",
   "codeRepository": "https://github.com/nvasquezc/ssm-fixedpoint-horizon",
   "programmingLanguage": ["Python", "C"],
