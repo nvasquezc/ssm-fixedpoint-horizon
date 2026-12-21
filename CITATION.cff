@@ -20,7 +20,7 @@ authors:
     affiliation: "Jitter Ingeniería SAS / Universidad Central"
     country: CO
 version: "0.1.0"
-date-released: "2026-12-19"
+date-released: "2026-12-21"
 license: Apache-2.0
 repository-code: "https://github.com/nvasquezc/ssm-fixedpoint-horizon"
 keywords:
