@@ -206,12 +206,8 @@ def main():
             f"viol. Lema 2={rec['lemma2_violations']:.0f}  ({time.time() - t0:.1f} s)"
         )
     GOLD.mkdir(parents=True, exist_ok=True)
-    (GOLD / "exp02.json").write_text(json.dumps(out, indent=1))
+    (GOLD / "exp02.json").write_text(json.dumps(out, indent=1), encoding="utf-8", newline="\n")
     figure(out)
-
-
-def replot():
-    figure(json.loads((GOLD / "exp02.json").read_text()))
 
 
 def figure(out):

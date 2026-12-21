@@ -113,19 +113,6 @@ def run_channel(x, k, fx, fs, mode, seed, h0=0):
     return out
 
 
-@njit(cache=True)
-def run_channel_exact(xs_real, k, h0=0.0):
-    """Referencia en aritmética exacta (float64) con la MISMA secuencia k_t.
-    xs_real está en LSB del formato del estado (es decir, x * 2^g)."""
-    h = h0
-    out = np.empty(xs_real.shape[0], dtype=np.float64)
-    for t in range(xs_real.shape[0]):
-        c = 1.0 / (1 << k[t])
-        h = h - h * c + xs_real[t] * c
-        out[t] = h
-    return out
-
-
 # ----------------------------------------------------------------------------
 # Selección de k por tabla de consulta (LUT) y con histéresis (tiempo de permanencia)
 # ----------------------------------------------------------------------------
@@ -145,6 +132,30 @@ def lut_index_real(xr, nbits):
     m = abs(xr)
     idx = int(np.floor(m * (1 << nbits)))
     top = 1 << nbits
+    return top if idx > top else idx
+
+
+@njit(cache=True, inline="always")
+def sel_index(m, u, cur, w, fx, nbits):
+    """Índice de la LUT con tramado y con disparador de Schmitt, en unidades de Q(fx).
+
+    m   : |x| en LSB de Q(fx) (entero en la red cuantizada, real en la exacta).
+    u   : tramado en LSB de Q(fx), sumado a m antes de buscar el intervalo (0 = sin tramado).
+    cur : índice actual (estado del disparador); se ignora si w <= 0.
+    w   : margen del disparador de Schmitt en LSB de Q(fx) (0 = sin histéresis).
+
+    El intervalo i cubre [i*b, (i+1)*b) con b = 2^(fx - nbits). Con w > 0 el índice solo cambia
+    cuando v = m + u sale de [cur*b - w, (cur+1)*b + w). Con u = 0 y w = 0 coincide con
+    lut_index y lut_index_real.
+    """
+    b = 1 << (fx - nbits)
+    v = m + u
+    if w > 0 and cur * b - w <= v < (cur + 1) * b + w:
+        return cur
+    idx = int(np.floor(v / b))
+    top = 1 << nbits
+    if idx < 0:
+        return 0
     return top if idx > top else idx
 
 

@@ -5,7 +5,7 @@ Versionado según [SemVer](https://semver.org/lang/es/).
 
 ## [No publicado]
 
-## [0.1.0] - 2026-12-19
+## [0.1.0] - 2026-12-21
 
 ### Agregado
 - Núcleo bit-exacto de la recurrencia selectiva `h_t = h_{t-1} − R_dec(h_{t-1}, k_t) +
@@ -32,15 +32,23 @@ Versionado según [SemVer](https://semver.org/lang/es/).
 - Nota técnica 01 (`paper/nota-tecnica-01/`), borrador del primer artículo.
 - Integración continua: análisis (ruff, pytest con las pruebas de C incluidas) y
   firmware (gcc con `-Werror`, compilación cruzada y verificación del desensamblado).
+- `ssmfx.core.sel_index`: índice de la tabla de selección con disparador de Schmitt (margen
+  `w`) y con tramado (`u`). Con `w = 0` y `u = 0` coincide con `lut_index` y
+  `lut_index_real` (11 pruebas nuevas en `tests/test_seleccion.py`).
+- `exp03_seleccion_robusta.py`: compara la selección base, el disparador de Schmitt
+  (`w` = 4, 16, 64) y el tramado común (`A` = 16, 64) en la red de dos capas, con 5 semillas
+  de 10^8 pasos por configuración. Mide además el salto de un paso del Lema 2 y el costo
+  funcional de cada regla. Figura `03-seleccion-robusta.png` y sección en el informe.
 
 ### Verificado
-- 68 pruebas: equivalencia bit a bit Python/Numba (16 casos) y C/Numba (16 casos), zonas
+- 79 pruebas: equivalencia bit a bit Python/Numba (16 casos) y C/Numba (16 casos), zonas
   muertas exhaustivas, Lema 1 exhaustivo, insesgadez y llegada a cero del redondeo
-  estocástico.
+  estocástico, y la regla de selección de exp03 (11 casos).
 - Teorema 1 a 10^8 pasos: la frecuencia empírica de la cola no supera la cota en ninguno
   de los 24 valores de λ. Máximo del error con redondeo estocástico 107.2 LSB frente a
   212.8 LSB del corolario (δ = 0.05); 2048.0 LSB con redondeo al más cercano.
-- Lema 2: 0 violaciones en 5 × 10^8 pasos comprobados.
+- Lema 2: 0 violaciones en 3.5 × 10^9 pasos comprobados (exp02 y exp03).
+- exp03: la selección base con la semilla de exp02 reproduce exp02 con D = 1 bit a bit.
 - Resultados idénticos en Linux y en Windows (Python 3.12, uv).
 - En Cortex-M4F (`arm-none-eabi-gcc -O2`), `ssmfx_step` y las funciones de redondeo no
   contienen instrucciones de multiplicación ni de división.
@@ -50,6 +58,19 @@ Versionado según [SemVer](https://semver.org/lang/es/).
   perturbación de selección (B) no está cubierta por él y domina el máximo.
 - La histéresis temporal empeora B (máximo de 323 a 9988 LSB al pasar de D = 1 a
   D = 256) porque alarga las rachas de desajuste. Es un resultado negativo y se reporta.
+- El disparador de Schmitt empeora todo: la racha máxima pasa de 224 a 533–2752 pasos y el
+  máximo de B de 542 a 938–2820 LSB (medianas), con un costo funcional de 18 a 325 LSB RMS.
+  Se confirma la predicción.
+- El tramado común acorta las rachas (racha máxima de 224 a 3–4 pasos) y baja el RMS de B
+  un 5–9 %, pero **no baja el máximo de B** (mediana 542 en la base frente a 538 y 593 LSB, con
+  rangos que se superponen). Se refuta la predicción de que lo mejoraría. Su costo funcional
+  (16 y 58 LSB RMS) es mayor que lo que ahorra en el RMS de B.
+- Con rachas cortas, el máximo de B queda entre 0.96 y 1.62 veces el mayor salto de un paso
+  `|c′ − c̃|·|x̃ − h̃|`: el peor caso lo fija un solo desajuste, no la duración de las rachas.
+  Para bajarlo hay que reducir `|c′ − c̃|` (malla más fina) o evitar desajustes cuando
+  `|x̃ − h̃|` es grande.
+- La semilla de exp02 resultó ser la mejor de cinco para la selección base: el máximo de B
+  con D = 1 es 323 LSB con esa semilla, pero la mediana sobre 5 semillas es 542 LSB.
 
 ### Limitaciones conocidas
 - Ver `docs/06-limitaciones-conocidas.md`. En particular: la cota del Teorema 1 vale para

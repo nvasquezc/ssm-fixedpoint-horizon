@@ -59,12 +59,38 @@ Se miden por separado:
 **Qué lo falsaría:** una sola violación de `|B_t| ≤ β_t`, o que A exceda la cota del
 Teorema 1 (la Proposición 2 dice que no debe).
 
-## 5. Reproducir
+## 5. exp03 — Selección robusta
+
+| Parámetro | Valor |
+|---|---|
+| Red | la de exp02, sin histéresis temporal |
+| Reglas de selección de la capa 2 | base; Schmitt con `w` = 4, 16, 64; tramado común con `A` = 16, 64 (LSB de Q(12); un intervalo de la tabla mide 128) |
+| Semillas | 5 juegos (señal, redondeo de cada capa, tramado); el primero es el de exp02 |
+| Pasos | 10^8 por regla y semilla (3 × 10^9 en total) |
+
+La regla se aplica igual en la red cuantizada y en la exacta. El tramado usa el **mismo**
+`u_t` en las dos (números aleatorios comunes), con un generador propio que no altera los del
+redondeo. Además de las métricas de exp02 se mide:
+
+- **Salto de un paso:** máximo de `|c′ − c̃|·|x̃ − h̃_{t−1}|`, el término del Lema 2 que solo
+  actúa cuando hay desajuste.
+- **Costo funcional:** diferencia entre la capa 2 exacta con la regla probada y con la regla
+  base. Una regla que reduce B cambiando más la función del modelo no es una mejora gratuita.
+
+**Qué lo falsaría:**
+
+- **Control:** que la regla base con la primera semilla no reproduzca exp02 con D = 1.
+- **Schmitt** (se predice que empeora): que la racha máxima y el máximo de B no crezcan con `w`.
+- **Tramado** (se predice que mejora): que el máximo de B no baje frente a la regla base.
+- **Lema 2:** una sola violación.
+
+## 6. Reproducir
 
 ```powershell
 cd analysis
 uv run python tools/exp01_teorema1.py
 uv run python tools/exp02_dos_capas.py
+uv run python tools/exp03_seleccion_robusta.py
 uv run python tools/exportar_resultados.py
 ```
 

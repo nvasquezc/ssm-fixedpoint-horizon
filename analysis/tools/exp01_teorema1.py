@@ -117,7 +117,7 @@ def main():
             f"({time.time() - t0:.1f} s)"
         )
     GOLD.mkdir(parents=True, exist_ok=True)
-    (GOLD / "exp01.json").write_text(json.dumps(out, indent=1))
+    (GOLD / "exp01.json").write_text(json.dumps(out, indent=1), encoding="utf-8", newline="\n")
     figure(out)
 
 

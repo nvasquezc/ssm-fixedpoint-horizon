@@ -72,6 +72,18 @@ desajuste (media de 1.8 a 10.8 pasos, máxima de 244 a 3268) y lleva el máximo 
 a 9988 LSB al pasar de `D = 1` a `D = 256`. La cota del Lema 2 sobre B no se violó en
 ninguno de los 5 × 10^8 pasos.
 
+**exp03 · selección robusta · 5 semillas · 3 × 10^9 pasos**
+
+![Selección robusta](docs/figuras/03-seleccion-robusta.png)
+
+**Ni la histéresis de valor ni el tramado bajan el peor caso.** El disparador de Schmitt
+alarga las rachas y empeora todo. El tramado común (el mismo número aleatorio en la red
+cuantizada y en la exacta) acorta la racha máxima de 224 a 3–4 pasos, pero el máximo de B no
+baja: 542 LSB en la base frente a 538 y 593 LSB (medianas sobre 5 semillas, con rangos que se
+superponen). Con rachas cortas, el máximo de B queda entre 0.96 y 1.62 veces el mayor salto de
+un solo paso `|c′ − c̃|·|x̃ − h̃|`. El siguiente paso es reducir ese salto con una malla más fina
+de la transición.
+
 Informe completo, generado desde `data/gold/`:
 [resultados de los experimentos](docs/07-resultados-experimentos.md).
 
@@ -80,9 +92,10 @@ Informe completo, generado desde `data/gold/`:
 ```bash
 cd analysis
 uv sync
-uv run pytest -q                              # 68 pruebas (las 16 de C requieren gcc)
+uv run pytest -q                              # 79 pruebas (las 16 de C requieren gcc)
 uv run python tools/exp01_teorema1.py         # Teorema 1, 10^8 pasos
 uv run python tools/exp02_dos_capas.py        # dos capas, 5 × 10^8 pasos
+uv run python tools/exp03_seleccion_robusta.py  # selección robusta, 3 × 10^9 pasos
 uv run python tools/exportar_resultados.py    # informe y figuras desde data/gold/
 ```
 

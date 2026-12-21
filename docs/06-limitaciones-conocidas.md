@@ -23,9 +23,12 @@ resultados actuales. Declarar límites con precisión es parte del método, no u
 5. **Una sola señal sintética.** Los resultados son para una señal tipo vibración con
    cambios de régimen y silencios. No se han usado todavía las bases reales de la propuesta
    (MIT-BIH, CWRU, Paderborn).
-6. **Una semilla por configuración.** Cada configuración corre con una semilla fija a
-   10^8 pasos. La holgura frente a la cota es grande, pero no se reportan intervalos sobre
-   semillas.
+6. **exp01 y exp02 usan una sola semilla.** exp03 corre 5 semillas y mostró que la de exp02
+   fue la mejor de cinco para la selección base: el máximo de B con D = 1 es 323 LSB con esa
+   semilla, pero la mediana es 542 LSB. Las conclusiones cualitativas de exp02 se mantienen
+   (con D = 256 el máximo de B es 9988 LSB, muy por encima del rango entre semillas), pero sus
+   cifras de máximo deben leerse como una realización, no como un valor típico. En exp01 la
+   holgura frente a la cota del Teorema 1 es grande en todos los niveles de λ.
 7. **Selección artificial.** La tabla `k = LUT(|x|)` imita la forma de `softplus` de Mamba con
    parámetros fijos (`w = 8`, `b = −9`); no es la selección de un modelo entrenado.
 

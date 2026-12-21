@@ -7,15 +7,6 @@
 **/secrets.h
 
 # ============================================
-# DATOS intermedios (se regeneran con los scripts)
-# ============================================
-data/bronze/**
-data/silver/**
-!data/**/.gitkeep
-!data/**/README.md
-*.bin
-
-# ============================================
 # C / FIRMWARE
 # ============================================
 firmware/build/

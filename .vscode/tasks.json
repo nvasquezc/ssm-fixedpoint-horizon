@@ -27,6 +27,12 @@
       "problemMatcher": []
     },
     {
+      "label": "an: exp03 seleccion robusta (3 x 10^9 pasos)",
+      "type": "shell",
+      "command": "cd analysis && uv run python tools/exp03_seleccion_robusta.py",
+      "problemMatcher": []
+    },
+    {
       "label": "an: exportar resultados y figuras",
       "type": "shell",
       "command": "cd analysis && uv run python tools/exportar_resultados.py",
