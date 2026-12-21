@@ -22,6 +22,14 @@ authors:
 version: "0.1.0"
 date-released: "2026-12-21"
 license: Apache-2.0
+doi: "10.5281/zenodo.25507692"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25507692"
+    description: "DOI de todas las versiones; resuelve a la más reciente"
+  - type: doi
+    value: "10.5281/zenodo.25507693"
+    description: "DOI de la versión 0.1.0"
 repository-code: "https://github.com/nvasquezc/ssm-fixedpoint-horizon"
 keywords:
   - modelos de espacio de estados

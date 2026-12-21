@@ -3,6 +3,7 @@
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Analysis CI](https://github.com/nvasquezc/ssm-fixedpoint-horizon/actions/workflows/analysis.yml/badge.svg)](https://github.com/nvasquezc/ssm-fixedpoint-horizon/actions/workflows/analysis.yml)
 [![Firmware CI](https://github.com/nvasquezc/ssm-fixedpoint-horizon/actions/workflows/firmware.yml/badge.svg)](https://github.com/nvasquezc/ssm-fixedpoint-horizon/actions/workflows/firmware.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25507692.svg)](https://doi.org/10.5281/zenodo.25507692)
 
 Recurrencias de modelos de espacio de estados selectivos (tipo Mamba) en aritmética de
 punto fijo, con cotas de error de estado que no crecen con el horizonte y un núcleo C99
@@ -148,11 +149,17 @@ paper/nota-tecnica-01/   borrador del primer artículo (LaTeX)
 ## Cómo citar
 
 Vásquez Castro, N. O. (2026). *ssm-fixedpoint-horizon: recurrencias SSM selectivas en punto
-fijo con garantías de horizonte ilimitado* (v0.1.0).
-https://github.com/nvasquezc/ssm-fixedpoint-horizon
+fijo con garantías de horizonte ilimitado* [Software]. Zenodo.
+https://doi.org/10.5281/zenodo.25507692
 
-Metadatos completos en [CITATION.cff](CITATION.cff). El DOI de Zenodo se agregará con la
-primera versión publicada.
+Ese DOI representa todas las versiones y siempre resuelve a la más reciente. Para citar
+exactamente el código con que se obtuvo un resultado, use el DOI de esa versión:
+
+| Versión | DOI |
+|---|---|
+| v0.1.0 | [10.5281/zenodo.25507693](https://doi.org/10.5281/zenodo.25507693) |
+
+Metadatos completos en [CITATION.cff](CITATION.cff).
 
 ## Licencias
 

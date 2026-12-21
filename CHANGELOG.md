@@ -5,6 +5,10 @@ Versionado según [SemVer](https://semver.org/lang/es/).
 
 ## [No publicado]
 
+### Agregado
+- DOI de Zenodo en README, `CITATION.cff` y `codemeta.json`: 10.5281/zenodo.25507692 (todas las versiones)
+  y 10.5281/zenodo.25507693 (v0.1.0).
+
 ## [0.1.0] - 2026-12-21
 
 ### Agregado
